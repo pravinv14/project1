@@ -1,0 +1,136 @@
+[
+  {
+    "id": "win-system-health",
+    "name": "System Health Snapshot",
+    "description": "Collects OS, uptime, CPU, RAM, disk utilization, pending reboot, and Azure Agent status.",
+    "pillar": "Operational Excellence",
+    "category": "Diagnostics",
+    "osType": "Windows",
+    "commandId": "RunPowerShellScript",
+    "path": "Windows/Get-SystemHealth.ps1",
+    "riskLevel": "Low",
+    "source": "BuiltIn",
+    "parameters": []
+  },
+  {
+    "id": "win-event-errors",
+    "name": "Recent Event Log Errors",
+    "description": "Queries Critical and Error events from Windows System and Application logs.",
+    "pillar": "Operational Excellence",
+    "category": "Diagnostics",
+    "osType": "Windows",
+    "commandId": "RunPowerShellScript",
+    "path": "Windows/Get-EventLogErrors.ps1",
+    "riskLevel": "Low",
+    "source": "BuiltIn",
+    "parameters": [
+      { "name": "Hours", "defaultValue": "24", "description": "Lookback window in hours", "required": false },
+      { "name": "MaxEvents", "defaultValue": "15", "description": "Maximum events per log", "required": false }
+    ]
+  },
+  {
+    "id": "win-restart-service",
+    "name": "Restart Windows Service",
+    "description": "Restarts a specified Windows service and verifies it returns to Running state.",
+    "pillar": "Reliability",
+    "category": "Recovery",
+    "osType": "Windows",
+    "commandId": "RunPowerShellScript",
+    "path": "Windows/Restart-Service.ps1",
+    "riskLevel": "Medium",
+    "source": "BuiltIn",
+    "parameters": [
+      { "name": "ServiceName", "defaultValue": "W3SVC", "description": "Windows service name (e.g. W3SVC, Spooler)", "required": true }
+    ]
+  },
+  {
+    "id": "win-disk-space",
+    "name": "Check Disk Space Audit",
+    "description": "Reports fixed-disk usage and flags volumes crossing the configured threshold.",
+    "pillar": "Cost Optimization",
+    "category": "Storage",
+    "osType": "Windows",
+    "commandId": "RunPowerShellScript",
+    "path": "Windows/Get-DiskSpaceUsage.ps1",
+    "riskLevel": "Low",
+    "source": "BuiltIn",
+    "parameters": [
+      { "name": "ThresholdPercent", "defaultValue": "80", "description": "Alert threshold (%)", "required": false }
+    ]
+  },
+  {
+    "id": "win-reset-local-admin",
+    "name": "Reset Local Admin Password",
+    "description": "Updates password and enables a local Windows administrator/operator account.",
+    "pillar": "Security",
+    "category": "Identity",
+    "osType": "Windows",
+    "commandId": "RunPowerShellScript",
+    "path": "Windows/Reset-LocalAdminPassword.ps1",
+    "riskLevel": "High",
+    "source": "BuiltIn",
+    "parameters": [
+      { "name": "UserName", "defaultValue": "", "description": "Local account name", "required": true },
+      { "name": "NewPassword", "defaultValue": "", "description": "New complex password (masked in logs)", "required": true }
+    ]
+  },
+  {
+    "id": "win-test-port",
+    "name": "Test TCP Port Latency",
+    "description": "Checks outbound TCP reachability and elapsed connection time to a target host/port.",
+    "pillar": "Performance Efficiency",
+    "category": "Network",
+    "osType": "Windows",
+    "commandId": "RunPowerShellScript",
+    "path": "Windows/Test-PortConnectivity.ps1",
+    "riskLevel": "Low",
+    "source": "BuiltIn",
+    "parameters": [
+      { "name": "TargetHost", "defaultValue": "management.azure.com", "description": "Destination FQDN or IP", "required": true },
+      { "name": "Port", "defaultValue": "443", "description": "Target TCP port", "required": false }
+    ]
+  },
+  {
+    "id": "lnx-system-health",
+    "name": "Linux Health Snapshot",
+    "description": "Reports hostname, kernel, uptime, load, memory, disk usage, and failed systemd units.",
+    "pillar": "Operational Excellence",
+    "category": "Diagnostics",
+    "osType": "Linux",
+    "commandId": "RunShellScript",
+    "path": "Linux/system_health.sh",
+    "riskLevel": "Low",
+    "source": "BuiltIn",
+    "parameters": []
+  },
+  {
+    "id": "lnx-check-services",
+    "name": "Check Services & Journal",
+    "description": "Checks systemd status for target services and tails recent journal error entries.",
+    "pillar": "Performance Efficiency",
+    "category": "Services",
+    "osType": "Linux",
+    "commandId": "RunShellScript",
+    "path": "Linux/check_services.sh",
+    "riskLevel": "Low",
+    "source": "BuiltIn",
+    "parameters": [
+      { "name": "arg1", "defaultValue": "ssh walinuxagent cron", "description": "Space-separated systemd unit names", "required": false }
+    ]
+  },
+  {
+    "id": "lnx-restart-service",
+    "name": "Restart Systemd Service",
+    "description": "Restarts a systemd unit on Linux VMs and reports before/after status.",
+    "pillar": "Reliability",
+    "category": "Recovery",
+    "osType": "Linux",
+    "commandId": "RunShellScript",
+    "path": "Linux/restart_service.sh",
+    "riskLevel": "Medium",
+    "source": "BuiltIn",
+    "parameters": [
+      { "name": "arg1", "defaultValue": "cron", "description": "Systemd service name to restart", "required": true }
+    ]
+  }
+]
