@@ -1,0 +1,1972 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Azure Infrastructure Operations Console"
+        Width="1400"
+        Height="880"
+        MinWidth="1060"
+        MinHeight="660"
+        WindowStartupLocation="CenterScreen"
+        Background="#0F1117"
+        Foreground="#E6EDF3"
+        FontFamily="Segoe UI"
+        FontSize="12.5"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+
+    <Window.Resources>
+        <!-- ================================================================
+             COLOR PALETTE (Dark Operations Console)
+             ================================================================ -->
+        <SolidColorBrush x:Key="BgWindow" Color="#0F1117"/>
+        <SolidColorBrush x:Key="BgSidebar" Color="#11151C"/>
+        <SolidColorBrush x:Key="BgSurface" Color="#161B22"/>
+        <SolidColorBrush x:Key="BgSurfaceAlt" Color="#1C222D"/>
+        <SolidColorBrush x:Key="BgInput" Color="#0D1117"/>
+        <SolidColorBrush x:Key="BgHover" Color="#222936"/>
+        <SolidColorBrush x:Key="BorderDefault" Color="#2A313D"/>
+        <SolidColorBrush x:Key="BorderSubtle" Color="#21262D"/>
+
+        <SolidColorBrush x:Key="TextPrimary" Color="#E6EDF3"/>
+        <SolidColorBrush x:Key="TextSecondary" Color="#8B949E"/>
+        <SolidColorBrush x:Key="TextMuted" Color="#6E7681"/>
+
+        <SolidColorBrush x:Key="AccentBlue" Color="#2F81F7"/>
+        <SolidColorBrush x:Key="AccentBlueHover" Color="#388BFD"/>
+        <SolidColorBrush x:Key="AccentBluePressed" Color="#1F6FEB"/>
+        <SolidColorBrush x:Key="AccentBlueSubtle" Color="#13233A"/>
+
+        <SolidColorBrush x:Key="StatusGreen" Color="#3FB950"/>
+        <SolidColorBrush x:Key="StatusGreenBg" Color="#12261E"/>
+        <SolidColorBrush x:Key="StatusAmber" Color="#D29922"/>
+        <SolidColorBrush x:Key="StatusAmberBg" Color="#2B2210"/>
+        <SolidColorBrush x:Key="StatusRed" Color="#F85149"/>
+        <SolidColorBrush x:Key="StatusRedBg" Color="#2D1418"/>
+        <SolidColorBrush x:Key="StatusCyan" Color="#58A6FF"/>
+        <SolidColorBrush x:Key="StatusPurple" Color="#BC8CFF"/>
+        <SolidColorBrush x:Key="StatusPurpleBg" Color="#241935"/>
+
+        <!-- ================================================================
+             SCROLLBAR STYLE (Minimal Dark)
+             ================================================================ -->
+        <Style x:Key="DarkScrollBarThumb" TargetType="{x:Type Thumb}">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Thumb}">
+                        <Border x:Name="thumbBorder" Background="#363E4B" CornerRadius="4" Margin="2"/>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="thumbBorder" Property="Background" Value="#4C5667"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="{x:Type ScrollBar}">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Width" Value="10"/>
+            <Setter Property="MinWidth" Value="10"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ScrollBar}">
+                        <Grid Background="Transparent">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                <Track.Thumb>
+                                    <Thumb Style="{StaticResource DarkScrollBarThumb}"/>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="Orientation" Value="Horizontal">
+                    <Setter Property="Width" Value="Auto"/>
+                    <Setter Property="MinWidth" Value="0"/>
+                    <Setter Property="Height" Value="10"/>
+                    <Setter Property="MinHeight" Value="10"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="{x:Type ScrollBar}">
+                                <Grid Background="Transparent">
+                                    <Track x:Name="PART_Track" IsDirectionReversed="False">
+                                        <Track.Thumb>
+                                            <Thumb Style="{StaticResource DarkScrollBarThumb}"/>
+                                        </Track.Thumb>
+                                    </Track>
+                                </Grid>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- ================================================================
+             BUTTON STYLES
+             ================================================================ -->
+        <Style x:Key="SecondaryButton" TargetType="{x:Type Button}">
+            <Setter Property="Background" Value="{StaticResource BgSurfaceAlt}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderDefault}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="5"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#27303E"/>
+                                <Setter TargetName="border" Property="BorderBrush" Value="#3D4756"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#1B222C"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="border" Property="Opacity" Value="0.45"/>
+                                <Setter Property="Cursor" Value="Arrow"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PrimaryButton" TargetType="{x:Type Button}" BasedOn="{StaticResource SecondaryButton}">
+            <Setter Property="Background" Value="{StaticResource AccentBlue}"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="BorderBrush" Value="#388BFD"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="5"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="{StaticResource AccentBlueHover}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="{StaticResource AccentBluePressed}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="border" Property="Opacity" Value="0.45"/>
+                                <Setter Property="Cursor" Value="Arrow"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="DangerButton" TargetType="{x:Type Button}" BasedOn="{StaticResource SecondaryButton}">
+            <Setter Property="Background" Value="{StaticResource StatusRedBg}"/>
+            <Setter Property="Foreground" Value="#FF7B72"/>
+            <Setter Property="BorderBrush" Value="#6E2B31"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="5"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#441B20"/>
+                                <Setter TargetName="border" Property="BorderBrush" Value="#F85149"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#2D1418"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="border" Property="Opacity" Value="0.4"/>
+                                <Setter Property="Cursor" Value="Arrow"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ================================================================
+             TEXTBOX & CHECKBOX STYLES
+             ================================================================ -->
+        <Style x:Key="DarkTextBox" TargetType="{x:Type TextBox}">
+            <Setter Property="Background" Value="{StaticResource BgInput}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderDefault}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CaretBrush" Value="{StaticResource TextPrimary}"/>
+            <Setter Property="SelectionBrush" Value="{StaticResource AccentBlue}"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type TextBox}">
+                        <Border x:Name="border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="5">
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="0"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="border" Property="BorderBrush" Value="{StaticResource AccentBlue}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="border" Property="Opacity" Value="0.55"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="{x:Type CheckBox}">
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type CheckBox}">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border x:Name="box"
+                                    Width="15"
+                                    Height="15"
+                                    CornerRadius="3"
+                                    Background="{StaticResource BgInput}"
+                                    BorderBrush="#485364"
+                                    BorderThickness="1"
+                                    VerticalAlignment="Center">
+                                <Path x:Name="checkMark"
+                                      Data="M 2,5.5 L 5,8.5 L 10.5,2.5"
+                                      Stroke="#FFFFFF"
+                                      StrokeThickness="1.8"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      Visibility="Collapsed"
+                                      Margin="1,1,0,0"/>
+                            </Border>
+                            <ContentPresenter Margin="6,0,0,0"
+                                              VerticalAlignment="Center"
+                                              RecognizesAccessKey="True"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="box" Property="Background" Value="{StaticResource AccentBlue}"/>
+                                <Setter TargetName="box" Property="BorderBrush" Value="{StaticResource AccentBlue}"/>
+                                <Setter TargetName="checkMark" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="box" Property="BorderBrush" Value="{StaticResource AccentBlueHover}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="box" Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ================================================================
+             COMBOBOX STYLE (Full Dark ControlTemplate)
+             ================================================================ -->
+        <Style x:Key="DarkComboBoxItem" TargetType="{x:Type ComboBoxItem}">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ComboBoxItem}">
+                        <Border x:Name="bd"
+                                Background="{TemplateBinding Background}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#253041"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{StaticResource AccentBlueSubtle}"/>
+                                <Setter Property="Foreground" Value="#79C0FF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <ControlTemplate x:Key="DarkComboBoxToggleButton" TargetType="{x:Type ToggleButton}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition/>
+                    <ColumnDefinition Width="24"/>
+                </Grid.ColumnDefinitions>
+                <Border x:Name="Border"
+                        Grid.ColumnSpan="2"
+                        CornerRadius="5"
+                        Background="{StaticResource BgInput}"
+                        BorderBrush="{StaticResource BorderDefault}"
+                        BorderThickness="1"/>
+                <Path x:Name="Arrow"
+                      Grid.Column="1"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center"
+                      Data="M 0 0 L 4 4 L 8 0 Z"
+                      Fill="{StaticResource TextSecondary}"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Border" Property="BorderBrush" Value="#485364"/>
+                </Trigger>
+                <Trigger Property="IsChecked" Value="True">
+                    <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource AccentBlue}"/>
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+
+        <Style x:Key="DarkComboBox" TargetType="{x:Type ComboBox}">
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+            <Setter Property="Background" Value="{StaticResource BgInput}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderDefault}"/>
+            <Setter Property="ItemContainerStyle" Value="{StaticResource DarkComboBoxItem}"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ComboBox}">
+                        <Grid>
+                            <ToggleButton x:Name="ToggleButton"
+                                          Template="{StaticResource DarkComboBoxToggleButton}"
+                                          Focusable="False"
+                                          IsChecked="{Binding Path=IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                          ClickMode="Press"/>
+                            <ContentPresenter x:Name="ContentSite"
+                                              IsHitTestVisible="False"
+                                              Content="{TemplateBinding SelectionBoxItem}"
+                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                              ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                              Margin="9,3,26,3"
+                                              VerticalAlignment="Center"
+                                              HorizontalAlignment="Left"/>
+                            <Popup x:Name="Popup"
+                                   Placement="Bottom"
+                                   IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   AllowsTransparency="True"
+                                   Focusable="False"
+                                   PopupAnimation="Slide">
+                                <Grid x:Name="DropDown"
+                                      SnapsToDevicePixels="True"
+                                      MinWidth="{TemplateBinding ActualWidth}"
+                                      MaxHeight="320">
+                                    <Border x:Name="DropDownBorder"
+                                            Margin="0,3,0,0"
+                                            Background="{StaticResource BgSurfaceAlt}"
+                                            BorderThickness="1"
+                                            BorderBrush="{StaticResource BorderDefault}"
+                                            CornerRadius="5"/>
+                                    <ScrollViewer Margin="1,5,1,3" SnapsToDevicePixels="True">
+                                        <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained"/>
+                                    </ScrollViewer>
+                                </Grid>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ================================================================
+             DARK TABCONTROL & TABITEM STYLES (Action & Payload Pane)
+             ================================================================ -->
+        <Style x:Key="DarkTabItem" TargetType="{x:Type TabItem}">
+            <Setter Property="Foreground" Value="{StaticResource TextSecondary}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type TabItem}">
+                        <Border x:Name="bd"
+                                Background="{TemplateBinding Background}"
+                                BorderThickness="0,0,0,2"
+                                BorderBrush="Transparent"
+                                Padding="14,8"
+                                Margin="0,0,2,0">
+                            <ContentPresenter ContentSource="Header" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+                                <Setter TargetName="bd" Property="Background" Value="#1B212C"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Foreground" Value="#79C0FF"/>
+                                <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource AccentBlue}"/>
+                                <Setter TargetName="bd" Property="Background" Value="{StaticResource BgSurface}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="DarkTabControl" TargetType="{x:Type TabControl}">
+            <Setter Property="Background" Value="{StaticResource BgSurface}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderDefault}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="ItemContainerStyle" Value="{StaticResource DarkTabItem}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type TabControl}">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <Border Grid.Row="0"
+                                        Background="{StaticResource BgSidebar}"
+                                        BorderBrush="{StaticResource BorderDefault}"
+                                        BorderThickness="0,0,0,1"
+                                        CornerRadius="6,6,0,0"
+                                        Padding="6,0">
+                                    <TabPanel IsItemsHost="True"/>
+                                </Border>
+                                <ContentPresenter Grid.Row="1" ContentSource="SelectedContent"/>
+                            </Grid>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ================================================================
+             SIDEBAR NAVIGATION RADIOBUTTON STYLE
+             ================================================================ -->
+        <Style x:Key="NavButtonStyle" TargetType="{x:Type RadioButton}">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource TextSecondary}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Margin" Value="8,2"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type RadioButton}">
+                        <Border x:Name="bd"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="6"
+                                Padding="10,0">
+                            <Grid>
+                                <Border x:Name="accentBar"
+                                        Width="3"
+                                        Height="18"
+                                        CornerRadius="2"
+                                        Background="{StaticResource AccentBlue}"
+                                        HorizontalAlignment="Left"
+                                        Margin="-10,0,0,0"
+                                        Visibility="Collapsed"/>
+                                <ContentPresenter VerticalAlignment="Center" Margin="2,0,0,0"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#1B212C"/>
+                                <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{StaticResource AccentBlueSubtle}"/>
+                                <Setter TargetName="accentBar" Property="Visibility" Value="Visible"/>
+                                <Setter Property="Foreground" Value="#E6EDF3"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ================================================================
+             DATAGRID STYLES (Dark Modern)
+             ================================================================ -->
+        <Style TargetType="{x:Type DataGridColumnHeader}">
+            <Setter Property="Background" Value="#121720"/>
+            <Setter Property="Foreground" Value="{StaticResource TextSecondary}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="Padding" Value="9,7"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderDefault}"/>
+            <Setter Property="BorderThickness" Value="0,0,1,1"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+        </Style>
+
+        <Style TargetType="{x:Type DataGridRow}">
+            <Setter Property="Background" Value="{StaticResource BgSurface}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderSubtle}"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Style.Triggers>
+                <Trigger Property="AlternationIndex" Value="1">
+                    <Setter Property="Background" Value="#141920"/>
+                </Trigger>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#1E2633"/>
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#1A2C44"/>
+                    <Setter Property="Foreground" Value="#FFFFFF"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style TargetType="{x:Type DataGridCell}">
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type DataGridCell}">
+                        <Border Padding="{TemplateBinding Padding}" Background="Transparent" SnapsToDevicePixels="True">
+                            <ContentPresenter VerticalAlignment="Center" SnapsToDevicePixels="True"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="DarkDataGrid" TargetType="{x:Type DataGrid}">
+            <Setter Property="Background" Value="{StaticResource BgSurface}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderDefault}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+            <Setter Property="HorizontalGridLinesBrush" Value="{StaticResource BorderSubtle}"/>
+            <Setter Property="HeadersVisibility" Value="Column"/>
+            <Setter Property="AutoGenerateColumns" Value="False"/>
+            <Setter Property="CanUserAddRows" Value="False"/>
+            <Setter Property="CanUserDeleteRows" Value="False"/>
+            <Setter Property="CanUserReorderColumns" Value="True"/>
+            <Setter Property="CanUserResizeColumns" Value="True"/>
+            <Setter Property="CanUserSortColumns" Value="True"/>
+            <Setter Property="AlternationCount" Value="2"/>
+            <Setter Property="RowHeight" Value="32"/>
+            <Setter Property="SelectionMode" Value="Single"/>
+            <Setter Property="SelectionUnit" Value="FullRow"/>
+            <Setter Property="IsReadOnly" Value="False"/>
+        </Style>
+
+        <!-- OS Badge Style (Windows vs Linux) -->
+        <Style x:Key="OsBadge" TargetType="{x:Type Border}">
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Padding" Value="7,2"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="Background" Value="#21262D"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="#30363D"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding OsType}" Value="Windows">
+                    <Setter Property="Background" Value="#10253F"/>
+                    <Setter Property="BorderBrush" Value="#1F5CA9"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding OsType}" Value="Linux">
+                    <Setter Property="Background" Value="#2C2111"/>
+                    <Setter Property="BorderBrush" Value="#7A5216"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="OsBadgeText" TargetType="{x:Type TextBlock}">
+            <Setter Property="FontSize" Value="10.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource TextSecondary}"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding OsType}" Value="Windows">
+                    <Setter Property="Foreground" Value="#79C0FF"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding OsType}" Value="Linux">
+                    <Setter Property="Foreground" Value="#E3B341"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- PowerState Badge Style -->
+        <Style x:Key="PowerStateBadge" TargetType="{x:Type Border}">
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="8,2"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="Background" Value="#21262D"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding PowerState}" Value="running">
+                    <Setter Property="Background" Value="{StaticResource StatusGreenBg}"/>
+                    <Setter Property="BorderBrush" Value="#245C36"/>
+                    <Setter Property="BorderThickness" Value="1"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding PowerState}" Value="deallocated">
+                    <Setter Property="Background" Value="{StaticResource StatusRedBg}"/>
+                    <Setter Property="BorderBrush" Value="#5C2428"/>
+                    <Setter Property="BorderThickness" Value="1"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding PowerState}" Value="stopped">
+                    <Setter Property="Background" Value="{StaticResource StatusAmberBg}"/>
+                    <Setter Property="BorderBrush" Value="#5C4418"/>
+                    <Setter Property="BorderThickness" Value="1"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="PowerStateText" TargetType="{x:Type TextBlock}">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource TextSecondary}"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding PowerState}" Value="running">
+                    <Setter Property="Foreground" Value="{StaticResource StatusGreen}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding PowerState}" Value="deallocated">
+                    <Setter Property="Foreground" Value="{StaticResource StatusRed}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding PowerState}" Value="stopped">
+                    <Setter Property="Foreground" Value="{StaticResource StatusAmber}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Job Status Text Style -->
+        <Style x:Key="JobStatusText" TargetType="{x:Type TextBlock}">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource TextSecondary}"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Status}" Value="Running">
+                    <Setter Property="Foreground" Value="{StaticResource StatusCyan}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="Succeeded">
+                    <Setter Property="Foreground" Value="{StaticResource StatusGreen}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="Failed">
+                    <Setter Property="Foreground" Value="{StaticResource StatusRed}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="TimedOut">
+                    <Setter Property="Foreground" Value="{StaticResource StatusAmber}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Status}" Value="Canceled">
+                    <Setter Property="Foreground" Value="{StaticResource StatusAmber}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Risk Level Text Style -->
+        <Style x:Key="RiskText" TargetType="{x:Type TextBlock}">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource StatusGreen}"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding RiskLevel}" Value="Medium">
+                    <Setter Property="Foreground" Value="{StaticResource StatusAmber}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding RiskLevel}" Value="High">
+                    <Setter Property="Foreground" Value="{StaticResource StatusRed}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Horizontal GridSplitter -->
+        <Style x:Key="DarkSplitter" TargetType="{x:Type GridSplitter}">
+            <Setter Property="Background" Value="#1B212C"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="VerticalAlignment" Value="Stretch"/>
+            <Setter Property="ResizeBehavior" Value="PreviousAndNext"/>
+            <Setter Property="Cursor" Value="SizeNS"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type GridSplitter}">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{StaticResource BorderDefault}"
+                                BorderThickness="0,1,0,1">
+                            <Border Width="48" Height="2" Background="#3E4756" CornerRadius="1" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <!-- ====================================================================
+         3-ZONE OPERATIONS CONSOLE:
+           ZONE 1: Top Context & Auth Bar
+           ZONE 2: Sidebar + Split-Pane Master-Detail Workspace
+           ZONE 3: Bottom Console Output Drawer
+         ==================================================================== -->
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="60"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition x:Name="rowDrawerSplitter" Height="6"/>
+            <RowDefinition x:Name="rowDrawerContent" Height="185" MinHeight="32"/>
+        </Grid.RowDefinitions>
+
+        <!-- ================================================================
+             ZONE 1: TOP CONTEXT & AUTH BAR
+             ================================================================ -->
+        <Border Grid.Row="0"
+                Background="{StaticResource BgSidebar}"
+                BorderBrush="{StaticResource BorderDefault}"
+                BorderThickness="0,0,0,1"
+                Padding="14,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="280"/>
+                    <ColumnDefinition Width="10"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Brand -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="30" Height="30" CornerRadius="6" Background="{StaticResource AccentBlue}" Margin="0,0,9,0">
+                        <Path Data="M 10,4 L 18,4 L 13,11 L 19,11 L 8,22 L 11,13 L 6,13 Z"
+                              Fill="#FFFFFF"
+                              Stretch="Uniform"
+                              Margin="6"/>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Azure Ops Console" FontSize="13.5" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
+                        <TextBlock Text="PS 5.1 • 5-Pillar WAF" FontSize="10" Foreground="{StaticResource TextMuted}"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Active Tenant & Account Principal (from az account show) -->
+                <Border Grid.Column="2"
+                        Background="{StaticResource BgSurface}"
+                        BorderBrush="{StaticResource BorderDefault}"
+                        BorderThickness="1"
+                        CornerRadius="5"
+                        Padding="9,4"
+                        VerticalAlignment="Center"
+                        MaxWidth="240"
+                        ToolTip="Active Azure Tenant &amp; Identity verified via az account show">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="TENANT " FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="txtActiveTenant" Text="Checking..." FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource StatusCyan}" TextTrimming="CharacterEllipsis" MaxWidth="165"/>
+                        </StackPanel>
+                        <TextBlock x:Name="txtActiveUser" Text="Verifying az account show..." FontSize="10" Foreground="{StaticResource TextSecondary}" TextTrimming="CharacterEllipsis" MaxWidth="220"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Subscription Selector -->
+                <TextBlock Grid.Column="4"
+                           Text="SUB"
+                           FontSize="10"
+                           FontWeight="Bold"
+                           Foreground="{StaticResource TextMuted}"
+                           VerticalAlignment="Center"
+                           Margin="0,0,8,0"/>
+
+                <ComboBox x:Name="cmbSubscriptions"
+                          Grid.Column="5"
+                          Style="{StaticResource DarkComboBox}"
+                          DisplayMemberPath="DisplayName"
+                          VerticalAlignment="Center"
+                          Height="32"
+                          ToolTip="Active Azure subscription populated via az account list --output json"/>
+
+                <!-- Refresh & Cancel -->
+                <StackPanel Grid.Column="7" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="btnRefresh"
+                            Style="{StaticResource SecondaryButton}"
+                            Height="32"
+                            Margin="0,0,6,0"
+                            ToolTip="Re-run az health check, refresh subscriptions and VMs">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#x21BB;" FontSize="13" Margin="0,-1,5,0"/>
+                            <TextBlock Text="Refresh"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="btnCancel"
+                            Style="{StaticResource DangerButton}"
+                            Height="32"
+                            IsEnabled="False"
+                            ToolTip="Cancel active background az CLI operations">
+                        <TextBlock Text="Cancel"/>
+                    </Button>
+                </StackPanel>
+
+                <!-- Background Health Check Badges -->
+                <StackPanel Grid.Column="9" Orientation="Horizontal" VerticalAlignment="Center">
+                    <ProgressBar x:Name="pbGlobal"
+                                 Width="80"
+                                 Height="4"
+                                 Margin="0,0,10,0"
+                                 IsIndeterminate="False"
+                                 Background="#1E242E"
+                                 Foreground="{StaticResource AccentBlue}"
+                                 BorderThickness="0"
+                                 Visibility="Collapsed"/>
+
+                    <Border Background="#181D26"
+                            BorderBrush="{StaticResource BorderDefault}"
+                            BorderThickness="1"
+                            CornerRadius="5"
+                            Padding="8,4"
+                            Margin="0,0,8,0"
+                            ToolTip="Azure CLI version verified via az --version">
+                        <TextBlock x:Name="txtHealthAzVer" Text="az: ..." FontSize="11" Foreground="{StaticResource TextSecondary}"/>
+                    </Border>
+
+                    <Border x:Name="brdConnectionStatus"
+                            Background="#1C222D"
+                            BorderBrush="{StaticResource BorderDefault}"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            Padding="10,5">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Ellipse x:Name="ellConnectionDot" Width="8" Height="8" Fill="{StaticResource StatusAmber}" Margin="0,0,6,0"/>
+                            <TextBlock x:Name="txtConnectionStatus"
+                                       Text="Initializing..."
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextPrimary}"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ================================================================
+             ZONE 2: SIDEBAR + MASTER-DETAIL WORKSPACE
+             ================================================================ -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="232"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- LEFT SIDEBAR -->
+            <Border Grid.Column="0"
+                    Background="{StaticResource BgSidebar}"
+                    BorderBrush="{StaticResource BorderDefault}"
+                    BorderThickness="0,0,1,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Navigation Links -->
+                    <StackPanel Grid.Row="0" Margin="0,10,0,0">
+                        <TextBlock Text="OPERATIONS"
+                                   FontSize="10"
+                                   FontWeight="Bold"
+                                   Foreground="{StaticResource TextMuted}"
+                                   Margin="18,0,0,6"/>
+
+                        <RadioButton x:Name="navHome" Style="{StaticResource NavButtonStyle}" GroupName="NavGroup" IsChecked="True">
+                            <Grid Width="188">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="20"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Path Grid.Column="0" Data="M 7,1 L 8.7,5.3 L 13,7 L 8.7,8.7 L 7,13 L 5.3,8.7 L 1,7 L 5.3,5.3 Z" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Stretch="Uniform" Width="13" Height="13" HorizontalAlignment="Left"/>
+                                <TextBlock Grid.Column="1" Text="Home &amp; Search" VerticalAlignment="Center"/>
+                                <Border Grid.Column="2" Background="#1A2538" CornerRadius="4" Padding="5,1">
+                                    <TextBlock Text="Ctrl+K" FontSize="9" Foreground="#79C0FF"/>
+                                </Border>
+                            </Grid>
+                        </RadioButton>
+
+                        <RadioButton x:Name="navInventory" Style="{StaticResource NavButtonStyle}" GroupName="NavGroup" IsChecked="False">
+                            <Grid Width="168">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="20"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Path Grid.Column="0" Data="M 1,2 L 13,2 L 13,10 L 1,10 Z M 4,12 L 10,12" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" StrokeThickness="1.3" Stretch="Uniform" Width="13" Height="13" HorizontalAlignment="Left"/>
+                                <TextBlock Grid.Column="1" Text="Ops Console" VerticalAlignment="Center"/>
+                                <Border Grid.Column="2" Background="#1F2937" CornerRadius="8" Padding="6,1">
+                                    <TextBlock x:Name="txtBadgeVmCount" Text="0" FontSize="10" Foreground="{StaticResource TextSecondary}"/>
+                                </Border>
+                            </Grid>
+                        </RadioButton>
+
+                        <RadioButton x:Name="navBulk" Style="{StaticResource NavButtonStyle}" GroupName="NavGroup">
+                            <Grid Width="168">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="20"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Path Grid.Column="0" Data="M 1,3 L 13,3 M 1,7 L 13,7 M 1,11 L 9,11" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" StrokeThickness="1.4" Stretch="Uniform" Width="12" Height="12" HorizontalAlignment="Left"/>
+                                <TextBlock Grid.Column="1" Text="Bulk Orchestration" VerticalAlignment="Center"/>
+                                <Border Grid.Column="2" Background="#1F2937" CornerRadius="8" Padding="6,1">
+                                    <TextBlock x:Name="txtBadgeJobCount" Text="0" FontSize="10" Foreground="{StaticResource TextSecondary}"/>
+                                </Border>
+                            </Grid>
+                        </RadioButton>
+
+                        <RadioButton x:Name="navLibrary" Style="{StaticResource NavButtonStyle}" GroupName="NavGroup">
+                            <Grid Width="168">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="20"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Path Grid.Column="0" Data="M 2,1 L 10,1 L 13,4 L 13,13 L 2,13 Z M 5,6 L 10,6 M 5,9 L 10,9" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" StrokeThickness="1.3" Stretch="Uniform" Width="12" Height="12" HorizontalAlignment="Left"/>
+                                <TextBlock Grid.Column="1" Text="5-Pillar Library" VerticalAlignment="Center"/>
+                                <Border Grid.Column="2" Background="#1F2937" CornerRadius="8" Padding="6,1">
+                                    <TextBlock x:Name="txtBadgeActionCount" Text="0" FontSize="10" Foreground="{StaticResource TextSecondary}"/>
+                                </Border>
+                            </Grid>
+                        </RadioButton>
+
+                        <RadioButton x:Name="navLogs" Style="{StaticResource NavButtonStyle}" GroupName="NavGroup">
+                            <Grid Width="168">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="20"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Path Grid.Column="0" Data="M 1,2 L 13,2 L 13,12 L 1,12 Z M 3.5,5.5 L 6,7.5 L 3.5,9.5 M 7.5,9.5 L 10.5,9.5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" StrokeThickness="1.3" Stretch="Uniform" Width="13" Height="13" HorizontalAlignment="Left"/>
+                                <TextBlock Grid.Column="1" Text="Execution Logs" VerticalAlignment="Center"/>
+                            </Grid>
+                        </RadioButton>
+
+                        <Separator Background="{StaticResource BorderDefault}" Margin="12,12,12,10"/>
+                        <TextBlock Text="AD-HOC ONBOARDING" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource TextMuted}" Margin="18,0,0,6"/>
+                        <Button x:Name="btnSidebarImport"
+                                Style="{StaticResource SecondaryButton}"
+                                Margin="10,0"
+                                Height="32"
+                                Content="+ Import One-Off .ps1/.sh"
+                                FontSize="11.5"
+                                ToolTip="Promote a shelved PowerShell or Bash script into the reusable 5-Pillar catalog with auto AST parameter detection"/>
+                    </StackPanel>
+
+                    <!-- Inventory Snapshot Card -->
+                    <Border Grid.Row="2"
+                            Margin="10"
+                            Padding="11"
+                            Background="{StaticResource BgSurface}"
+                            BorderBrush="{StaticResource BorderDefault}"
+                            BorderThickness="1"
+                            CornerRadius="6">
+                        <StackPanel>
+                            <TextBlock Text="INVENTORY SNAPSHOT" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource TextMuted}" Margin="0,0,0,7"/>
+
+                            <Grid Margin="0,0,0,3">
+                                <TextBlock Text="Total VMs" Foreground="{StaticResource TextSecondary}" FontSize="11.5"/>
+                                <TextBlock x:Name="txtStatTotal" Text="0" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}"/>
+                            </Grid>
+                            <Grid Margin="0,0,0,3">
+                                <TextBlock Text="Running" Foreground="{StaticResource TextSecondary}" FontSize="11.5"/>
+                                <TextBlock x:Name="txtStatRunning" Text="0" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{StaticResource StatusGreen}"/>
+                            </Grid>
+                            <Grid Margin="0,0,0,3">
+                                <TextBlock Text="Deallocated" Foreground="{StaticResource TextSecondary}" FontSize="11.5"/>
+                                <TextBlock x:Name="txtStatDeallocated" Text="0" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{StaticResource StatusRed}"/>
+                            </Grid>
+                            <Grid Margin="0,0,0,6">
+                                <TextBlock Text="Selected Targets" Foreground="{StaticResource TextSecondary}" FontSize="11.5"/>
+                                <TextBlock x:Name="txtStatSelected" Text="0" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{StaticResource StatusCyan}"/>
+                            </Grid>
+
+                            <Separator Background="{StaticResource BorderDefault}" Margin="0,2,0,6"/>
+                            <TextBlock x:Name="txtAzCliVersion" Text="az CLI: Checking..." FontSize="10.5" Foreground="{StaticResource TextMuted}" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- MAIN WORKSPACE CONTAINER -->
+            <Grid Grid.Column="1" Background="{StaticResource BgWindow}">
+
+                <!-- ========================================================
+                     VIEW 0: GEMINI-STYLE HOME, OMNI-SEARCH & SIGN-IN
+                     ======================================================== -->
+                <Grid x:Name="viewHome" Visibility="Visible">
+                    <Grid.Background>
+                        <RadialGradientBrush Center="0.5,0.28" RadiusX="0.65" RadiusY="0.55">
+                            <GradientStop Color="#16233D" Offset="0.0"/>
+                            <GradientStop Color="#121826" Offset="0.52"/>
+                            <GradientStop Color="#0F1117" Offset="1.0"/>
+                        </RadialGradientBrush>
+                    </Grid.Background>
+
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <Grid MaxWidth="820" Margin="32,48,32,28" VerticalAlignment="Center">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Hero Brand & Greeting -->
+                            <StackPanel Grid.Row="0" HorizontalAlignment="Center" Margin="0,0,0,26">
+                                <Border Width="52" Height="52" CornerRadius="14" Margin="0,0,0,14" HorizontalAlignment="Center" BorderThickness="1" BorderBrush="#2D4A7C">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Color="#1A2C52" Offset="0"/>
+                                            <GradientStop Color="#231B45" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                    <Path Data="M 12,2 L 14.8,9.2 L 22,12 L 14.8,14.8 L 12,22 L 9.2,14.8 L 2,12 L 9.2,9.2 Z"
+                                          Stretch="Uniform" Margin="11">
+                                        <Path.Fill>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                <GradientStop Color="#58A6FF" Offset="0"/>
+                                                <GradientStop Color="#A78BFA" Offset="0.55"/>
+                                                <GradientStop Color="#38BDF8" Offset="1"/>
+                                            </LinearGradientBrush>
+                                        </Path.Fill>
+                                    </Path>
+                                </Border>
+
+                                <TextBlock HorizontalAlignment="Center" FontSize="30" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}" Text="Azure Ops Console"/>
+                                <TextBlock HorizontalAlignment="Center" FontSize="14" Foreground="{StaticResource TextSecondary}" Margin="0,6,0,0" Text="Search VMs, run 5-Pillar actions, import PowerShell scripts, or sign in to begin."/>
+                            </StackPanel>
+
+                            <!-- Gemini-Style Pill Search Bar + Live Dropdown -->
+                            <StackPanel Grid.Row="1" Margin="0,0,0,18">
+                                <Border CornerRadius="26" Padding="1.5">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                            <GradientStop Color="#2F81F7" Offset="0.0"/>
+                                            <GradientStop Color="#7C5CFF" Offset="0.5"/>
+                                            <GradientStop Color="#38BDF8" Offset="1.0"/>
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                    <Border CornerRadius="25" Background="#131823" Padding="18,8,10,8">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <Path Grid.Column="0"
+                                                  Data="M 7,1 L 8.5,5.5 L 13,7 L 8.5,8.5 L 7,13 L 5.5,8.5 L 1,7 L 5.5,5.5 Z"
+                                                  Width="18" Height="18" Stretch="Uniform"
+                                                  VerticalAlignment="Center" Margin="0,0,12,0">
+                                                <Path.Fill>
+                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                        <GradientStop Color="#58A6FF" Offset="0"/>
+                                                        <GradientStop Color="#A78BFA" Offset="1"/>
+                                                    </LinearGradientBrush>
+                                                </Path.Fill>
+                                            </Path>
+
+                                            <Grid Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock x:Name="txtOmniPlaceholder"
+                                                           Text="Try &quot;running linux prod&quot;, &quot;restart service&quot;, &quot;import script&quot;, or &quot;device code login&quot;..."
+                                                           Foreground="#6E7681"
+                                                           FontSize="14.5"
+                                                           IsHitTestVisible="False"
+                                                           VerticalAlignment="Center"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                                <TextBox x:Name="txtOmniSearch"
+                                                         Background="Transparent"
+                                                         Foreground="{StaticResource TextPrimary}"
+                                                         CaretBrush="#79C0FF"
+                                                         SelectionBrush="{StaticResource AccentBlue}"
+                                                         BorderThickness="0"
+                                                         FontSize="14.5"
+                                                         VerticalContentAlignment="Center"
+                                                         Height="34"
+                                                         ToolTip="Press Enter to run or Up/Down arrows to pick a suggestion (Ctrl+K from anywhere)"/>
+                                            </Grid>
+
+                                            <Border Grid.Column="2" Background="#1D2432" BorderBrush="#2D3748" BorderThickness="1" CornerRadius="5" Padding="7,2" Margin="8,0,8,0" VerticalAlignment="Center">
+                                                <TextBlock Text="Enter" FontSize="10.5" Foreground="{StaticResource TextSecondary}"/>
+                                            </Border>
+
+                                            <Button x:Name="btnOmniSubmit"
+                                                    Grid.Column="3"
+                                                    Width="36" Height="36"
+                                                    Cursor="Hand"
+                                                    ToolTip="Run search or selected command">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="{x:Type Button}">
+                                                        <Border x:Name="submitBd" CornerRadius="18">
+                                                            <Border.Background>
+                                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                                    <GradientStop Color="#2F81F7" Offset="0"/>
+                                                                    <GradientStop Color="#6E56CF" Offset="1"/>
+                                                                </LinearGradientBrush>
+                                                            </Border.Background>
+                                                            <Path Data="M 4,12 L 16,12 M 11,7 L 16,12 L 11,17"
+                                                                  Stroke="#FFFFFF" StrokeThickness="2"
+                                                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                                                  Width="16" Height="16" Stretch="Uniform"
+                                                                  HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="submitBd" Property="Opacity" Value="0.88"/>
+                                                            </Trigger>
+                                                            <Trigger Property="IsPressed" Value="True">
+                                                                <Setter TargetName="submitBd" Property="Opacity" Value="0.72"/>
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Button.Template>
+                                            </Button>
+                                        </Grid>
+                                    </Border>
+                                </Border>
+
+                                <!-- Live Categorized Suggestions Panel -->
+                                <Border x:Name="brdOmniDropdown"
+                                        Margin="14,8,14,0"
+                                        Background="#131924"
+                                        BorderBrush="#2A3548"
+                                        BorderThickness="1"
+                                        CornerRadius="12"
+                                        Visibility="Collapsed">
+                                    <ListBox x:Name="lstOmniSuggestions"
+                                             Background="Transparent"
+                                             BorderThickness="0"
+                                             MaxHeight="270"
+                                             Padding="6"
+                                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                        <ListBox.ItemContainerStyle>
+                                            <Style TargetType="{x:Type ListBoxItem}">
+                                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                                <Setter Property="Padding" Value="10,7"/>
+                                                <Setter Property="Cursor" Value="Hand"/>
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                                                            <Border x:Name="itemBd" CornerRadius="7" Background="Transparent" Padding="{TemplateBinding Padding}" Margin="0,1">
+                                                                <ContentPresenter/>
+                                                            </Border>
+                                                            <ControlTemplate.Triggers>
+                                                                <Trigger Property="IsMouseOver" Value="True">
+                                                                    <Setter TargetName="itemBd" Property="Background" Value="#1E293B"/>
+                                                                </Trigger>
+                                                                <Trigger Property="IsSelected" Value="True">
+                                                                    <Setter TargetName="itemBd" Property="Background" Value="#182C4A"/>
+                                                                </Trigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </Style>
+                                        </ListBox.ItemContainerStyle>
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel Grid.Column="0">
+                                                        <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="SemiBold" Foreground="#E6EDF3"/>
+                                                        <TextBlock Text="{Binding Subtitle}" FontSize="11" Foreground="#8B949E" TextTrimming="CharacterEllipsis"/>
+                                                    </StackPanel>
+                                                    <TextBlock Grid.Column="1" Text="{Binding Category}" FontSize="10.5" Foreground="#6E7681" VerticalAlignment="Center" Margin="10,0,8,0"/>
+                                                    <Border Grid.Column="2" Background="#1D2B44" BorderBrush="#2D4A7C" BorderThickness="1" CornerRadius="4" Padding="7,2" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Badge}" FontSize="10" FontWeight="SemiBold" Foreground="#79C0FF"/>
+                                                    </Border>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                </Border>
+                            </StackPanel>
+
+                            <!-- Primary Sign-In & Launch Buttons -->
+                            <StackPanel Grid.Row="2" HorizontalAlignment="Center" Margin="0,0,0,10">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <Button x:Name="btnHomeLogin"
+                                            Style="{StaticResource PrimaryButton}"
+                                            Height="38"
+                                            Padding="18,6"
+                                            FontSize="12.5"
+                                            Margin="0,0,10,0"
+                                            Content="Sign in to Azure"/>
+                                    <Button x:Name="btnHomeDeviceLogin"
+                                            Style="{StaticResource SecondaryButton}"
+                                            Height="38"
+                                            Padding="16,6"
+                                            FontSize="12.5"
+                                            Margin="0,0,10,0"
+                                            Content="Device Code Sign-in"/>
+                                    <Button x:Name="btnHomeOpenConsole"
+                                            Style="{StaticResource SecondaryButton}"
+                                            Height="38"
+                                            Padding="16,6"
+                                            FontSize="12.5"
+                                            Content="Open Ops Console &#x2192;"/>
+                                </StackPanel>
+
+                                <TextBlock x:Name="txtHomeAuthHint"
+                                           HorizontalAlignment="Center"
+                                           Margin="0,10,0,0"
+                                           FontSize="11.5"
+                                           Foreground="{StaticResource TextSecondary}"
+                                           Text="Checking existing Azure CLI session (az version &amp; az account show)..."/>
+                            </StackPanel>
+
+                            <!-- Prompt Suggestion Chips -->
+                            <WrapPanel Grid.Row="3" HorizontalAlignment="Center" Margin="0,16,0,22">
+                                <Button x:Name="btnChipHealth" Style="{StaticResource SecondaryButton}" Content="System health check" Height="30" Padding="12,3" Margin="4" FontSize="11.5"/>
+                                <Button x:Name="btnChipLinux" Style="{StaticResource SecondaryButton}" Content="Running Linux VMs" Height="30" Padding="12,3" Margin="4" FontSize="11.5"/>
+                                <Button x:Name="btnChipDealloc" Style="{StaticResource SecondaryButton}" Content="Deallocated VMs" Height="30" Padding="12,3" Margin="4" FontSize="11.5"/>
+                                <Button x:Name="btnChipDisk" Style="{StaticResource SecondaryButton}" Content="Check disk space" Height="30" Padding="12,3" Margin="4" FontSize="11.5"/>
+                                <Button x:Name="btnChipImport" Style="{StaticResource SecondaryButton}" Content="Import one-off .ps1" Height="30" Padding="12,3" Margin="4" FontSize="11.5"/>
+                                <Button x:Name="btnChipLogs" Style="{StaticResource SecondaryButton}" Content="Live execution logs" Height="30" Padding="12,3" Margin="4" FontSize="11.5"/>
+                            </WrapPanel>
+
+                            <!-- 5 Azure Well-Architected Pillars Quick Jump Strip -->
+                            <Border Grid.Row="4"
+                                    Background="#121722"
+                                    BorderBrush="{StaticResource BorderDefault}"
+                                    BorderThickness="1"
+                                    CornerRadius="10"
+                                    Padding="12,10">
+                                <StackPanel>
+                                    <TextBlock Text="5 PILLARS OF AZURE ARCHITECTURE" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource TextMuted}" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                                    <UniformGrid Columns="5">
+                                        <Button x:Name="btnPillarOps" Style="{StaticResource SecondaryButton}" Content="Operational" Margin="3,0" Height="28" FontSize="11" ToolTip="Filter Quick Actions: Operational Excellence"/>
+                                        <Button x:Name="btnPillarRel" Style="{StaticResource SecondaryButton}" Content="Reliability" Margin="3,0" Height="28" FontSize="11" ToolTip="Filter Quick Actions: Reliability"/>
+                                        <Button x:Name="btnPillarSec" Style="{StaticResource SecondaryButton}" Content="Security" Margin="3,0" Height="28" FontSize="11" ToolTip="Filter Quick Actions: Security"/>
+                                        <Button x:Name="btnPillarCost" Style="{StaticResource SecondaryButton}" Content="Cost Opt." Margin="3,0" Height="28" FontSize="11" ToolTip="Filter Quick Actions: Cost Optimization"/>
+                                        <Button x:Name="btnPillarPerf" Style="{StaticResource SecondaryButton}" Content="Performance" Margin="3,0" Height="28" FontSize="11" ToolTip="Filter Quick Actions: Performance Efficiency"/>
+                                    </UniformGrid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Native Runtime Footnote -->
+                            <TextBlock Grid.Row="5"
+                                       HorizontalAlignment="Center"
+                                       Margin="0,16,0,0"
+                                       FontSize="10.5"
+                                       Foreground="#566070"
+                                       Text="100% Native Windows PowerShell 5.1 • WPF XAML • Inline C# 5.0 ProcessExecutor • Max 5 Concurrent Runspaces • HTTP 429 Backoff"/>
+                        </Grid>
+                    </ScrollViewer>
+                </Grid>
+
+                <!-- ========================================================
+                     VIEW 1: 3-ZONE MASTER-DETAIL OPERATIONS CONSOLE
+                     ======================================================== -->
+                <Grid x:Name="viewInventory" Visibility="Collapsed" Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" MinHeight="185"/>
+                        <RowDefinition Height="6"/>
+                        <RowDefinition Height="285" MinHeight="185"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- MASTER PANE: TARGET SELECTION -->
+                    <Border Grid.Row="0"
+                            Background="{StaticResource BgSurface}"
+                            BorderBrush="{StaticResource BorderDefault}"
+                            BorderThickness="1"
+                            CornerRadius="6">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="44"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Filter Toolbar (Search by Name / RG / Tag / IP + RG dropdown + OS + State) -->
+                            <Border Grid.Row="0"
+                                    BorderBrush="{StaticResource BorderDefault}"
+                                    BorderThickness="0,0,0,1"
+                                    Padding="10,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="250"/>
+                                        <ColumnDefinition Width="8"/>
+                                        <ColumnDefinition Width="165"/>
+                                        <ColumnDefinition Width="8"/>
+                                        <ColumnDefinition Width="115"/>
+                                        <ColumnDefinition Width="8"/>
+                                        <ColumnDefinition Width="120"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBox x:Name="txtVmFilter"
+                                             Grid.Column="0"
+                                             Style="{StaticResource DarkTextBox}"
+                                             Height="28"
+                                             ToolTip="Search VMs by Name, Resource Group, Tag (e.g. env=prod), IP, or Location"/>
+
+                                    <ComboBox x:Name="cmbRgFilter"
+                                              Grid.Column="2"
+                                              Style="{StaticResource DarkComboBox}"
+                                              Height="28"
+                                              SelectedIndex="0"
+                                              ToolTip="Filter targets by Resource Group">
+                                        <ComboBoxItem Content="All Resource Groups"/>
+                                    </ComboBox>
+
+                                    <ComboBox x:Name="cmbOsFilter"
+                                              Grid.Column="4"
+                                              Style="{StaticResource DarkComboBox}"
+                                              Height="28"
+                                              SelectedIndex="0">
+                                        <ComboBoxItem Content="All OS"/>
+                                        <ComboBoxItem Content="Windows"/>
+                                        <ComboBoxItem Content="Linux"/>
+                                    </ComboBox>
+
+                                    <ComboBox x:Name="cmbStateFilter"
+                                              Grid.Column="6"
+                                              Style="{StaticResource DarkComboBox}"
+                                              Height="28"
+                                              SelectedIndex="0">
+                                        <ComboBoxItem Content="All States"/>
+                                        <ComboBoxItem Content="running"/>
+                                        <ComboBoxItem Content="deallocated"/>
+                                        <ComboBoxItem Content="stopped"/>
+                                    </ComboBox>
+
+                                    <StackPanel Grid.Column="8" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock x:Name="txtSelectedCount"
+                                                   Text="0 selected"
+                                                   Foreground="{StaticResource StatusCyan}"
+                                                   FontWeight="SemiBold"
+                                                   VerticalAlignment="Center"
+                                                   Margin="0,0,10,0"/>
+                                        <Button x:Name="btnSelectVisible"
+                                                Style="{StaticResource SecondaryButton}"
+                                                Content="Select Visible"
+                                                Height="26"
+                                                Padding="9,2"
+                                                FontSize="11.5"
+                                                Margin="0,0,6,0"/>
+                                        <Button x:Name="btnClearSelection"
+                                                Style="{StaticResource SecondaryButton}"
+                                                Content="Clear"
+                                                Height="26"
+                                                Padding="9,2"
+                                                FontSize="11.5"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <!-- Target VM DataGrid with OS Badges & Tags -->
+                            <DataGrid x:Name="dgVms"
+                                      Grid.Row="1"
+                                      Style="{StaticResource DarkDataGrid}"
+                                      BorderThickness="0">
+                                <DataGrid.Columns>
+                                    <DataGridTemplateColumn Width="38" CanUserResize="False" CanUserSort="False">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                          HorizontalAlignment="Center"
+                                                          VerticalAlignment="Center"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTextColumn Header="VM Name" Binding="{Binding Name}" Width="180" IsReadOnly="True"/>
+                                    <DataGridTextColumn Header="Resource Group" Binding="{Binding ResourceGroup}" Width="165" IsReadOnly="True"/>
+                                    <DataGridTemplateColumn Header="OS" Width="88" SortMemberPath="OsType">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Border Style="{StaticResource OsBadge}">
+                                                    <TextBlock Text="{Binding OsType}" Style="{StaticResource OsBadgeText}"/>
+                                                </Border>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTemplateColumn Header="PowerState" Width="110" SortMemberPath="PowerState">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Border Style="{StaticResource PowerStateBadge}">
+                                                    <TextBlock Text="{Binding PowerState}" Style="{StaticResource PowerStateText}"/>
+                                                </Border>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTextColumn Header="Private IP" Binding="{Binding PrivateIp}" Width="115" IsReadOnly="True"/>
+                                    <DataGridTextColumn Header="Public IP" Binding="{Binding PublicIp}" Width="118" IsReadOnly="True"/>
+                                    <DataGridTextColumn Header="Tags" Binding="{Binding TagsSummary}" Width="185" IsReadOnly="True"/>
+                                    <DataGridTextColumn Header="Last Run" Binding="{Binding LastRunStatus}" Width="*" MinWidth="85" IsReadOnly="True"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                    </Border>
+
+                    <!-- SPLIT-PANE SPLITTER -->
+                    <GridSplitter Grid.Row="1" Style="{StaticResource DarkSplitter}" Margin="0,1"/>
+
+                    <!-- DETAIL PANE: ACTION & PAYLOAD TABS + EXECUTION RAIL -->
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" MinWidth="500"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="260" MinWidth="230"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Action & Payload TabControl -->
+                        <TabControl x:Name="tabPayload" Grid.Column="0" Style="{StaticResource DarkTabControl}">
+                            <!-- TAB 1: QUICK ACTIONS (5-Pillar WAF Tasks) -->
+                            <TabItem x:Name="tabQuickActions" Header="Quick Actions">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="40"/>
+                                        <RowDefinition Height="*"/>
+                                    </Grid.RowDefinitions>
+
+                                    <Border Grid.Row="0" BorderBrush="{StaticResource BorderDefault}" BorderThickness="0,0,0,1" Padding="10,0">
+                                        <Grid>
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <ComboBox x:Name="cmbQuickPillar" Style="{StaticResource DarkComboBox}" Width="185" Height="26" SelectedIndex="0" Margin="0,0,8,0">
+                                                    <ComboBoxItem Content="All 5 WAF Pillars"/>
+                                                    <ComboBoxItem Content="Operational Excellence"/>
+                                                    <ComboBoxItem Content="Reliability"/>
+                                                    <ComboBoxItem Content="Security"/>
+                                                    <ComboBoxItem Content="Cost Optimization"/>
+                                                    <ComboBoxItem Content="Performance Efficiency"/>
+                                                </ComboBox>
+                                                <ComboBox x:Name="cmbQuickOs" Style="{StaticResource DarkComboBox}" Width="105" Height="26" SelectedIndex="0" Margin="0,0,8,0">
+                                                    <ComboBoxItem Content="All OS"/>
+                                                    <ComboBoxItem Content="Windows"/>
+                                                    <ComboBoxItem Content="Linux"/>
+                                                </ComboBox>
+                                                <TextBox x:Name="txtQuickSearch" Style="{StaticResource DarkTextBox}" Width="170" Height="26" ToolTip="Filter Quick Actions by name or description"/>
+                                            </StackPanel>
+
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                <Button x:Name="btnImportOneOff" Style="{StaticResource SecondaryButton}" Content="+ Import Script" Height="26" Padding="9,2" FontSize="11.5" Margin="0,0,6,0"/>
+                                                <Button x:Name="btnLoadQuickAction" Style="{StaticResource PrimaryButton}" Content="Load Action" Height="26" Padding="10,2" FontSize="11.5"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+
+                                    <DataGrid x:Name="dgQuickActions" Grid.Row="1" Style="{StaticResource DarkDataGrid}" BorderThickness="0" IsReadOnly="True">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="Action" Binding="{Binding Name}" Width="185"/>
+                                            <DataGridTextColumn Header="WAF Pillar" Binding="{Binding Pillar}" Width="155"/>
+                                            <DataGridTemplateColumn Header="OS" Width="78">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <Border Style="{StaticResource OsBadge}">
+                                                            <TextBlock Text="{Binding OsType}" Style="{StaticResource OsBadgeText}"/>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Header="Risk" Width="68">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <TextBlock Text="{Binding RiskLevel}" Style="{StaticResource RiskText}"/>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTextColumn Header="Source" Binding="{Binding Source}" Width="72"/>
+                                            <DataGridTextColumn Header="Description" Binding="{Binding Description}" Width="*" MinWidth="160"/>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </Grid>
+                            </TabItem>
+
+                            <!-- TAB 2: CUSTOM SCRIPT EDITOR -->
+                            <TabItem x:Name="tabCustomScript" Header="Custom Script">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="40"/>
+                                        <RowDefinition Height="*"/>
+                                    </Grid.RowDefinitions>
+
+                                    <Border Grid.Row="0" BorderBrush="{StaticResource BorderDefault}" BorderThickness="0,0,0,1" Padding="10,0">
+                                        <Grid>
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <ComboBox x:Name="cmbCommandId" Style="{StaticResource DarkComboBox}" Width="168" Height="26" SelectedIndex="0" Margin="0,0,10,0">
+                                                    <ComboBoxItem Content="Auto (by OS Type)"/>
+                                                    <ComboBoxItem Content="RunPowerShellScript"/>
+                                                    <ComboBoxItem Content="RunShellScript"/>
+                                                </ComboBox>
+                                                <TextBlock x:Name="txtActiveActionLabel" Text="Ad-hoc script" FontSize="11.5" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="220"/>
+                                            </StackPanel>
+
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                <TextBlock x:Name="txtEditorMeta" Text="1 ln" FontSize="10.5" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                                <Button x:Name="btnDetectParams" Style="{StaticResource SecondaryButton}" Content="Detect Params" Height="26" Padding="8,2" FontSize="11.5" Margin="0,0,6,0" ToolTip="Scan param(...) block via native PS 5.1 AST parser and populate Parameters tab"/>
+                                                <Button x:Name="btnLoadScript" Style="{StaticResource SecondaryButton}" Content="Open..." Height="26" Padding="8,2" FontSize="11.5" Margin="0,0,6,0"/>
+                                                <Button x:Name="btnSaveScript" Style="{StaticResource SecondaryButton}" Content="Save..." Height="26" Padding="8,2" FontSize="11.5" Margin="0,0,6,0"/>
+                                                <Button x:Name="btnClearEditor" Style="{StaticResource SecondaryButton}" Content="Clear" Height="26" Padding="8,2" FontSize="11.5"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+
+                                    <TextBox x:Name="txtScriptEditor"
+                                             Grid.Row="1"
+                                             Background="{StaticResource BgInput}"
+                                             Foreground="#7CE0FF"
+                                             CaretBrush="{StaticResource TextPrimary}"
+                                             SelectionBrush="{StaticResource AccentBlue}"
+                                             BorderThickness="0"
+                                             FontFamily="Cascadia Mono, Consolas, Courier New"
+                                             FontSize="12.5"
+                                             AcceptsReturn="True"
+                                             AcceptsTab="True"
+                                             VerticalScrollBarVisibility="Auto"
+                                             HorizontalScrollBarVisibility="Auto"
+                                             Padding="12,8"
+                                             Text="Write-Output &quot;Host: $env:COMPUTERNAME | User: $(whoami) | Time: $(Get-Date -Format 'o')&quot;"/>
+                                </Grid>
+                            </TabItem>
+
+                            <!-- TAB 3: PARAMETERS (Editable Key-Value Grid for run-command parameters) -->
+                            <TabItem x:Name="tabParameters" Header="Parameters (0)">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="40"/>
+                                        <RowDefinition Height="*"/>
+                                        <RowDefinition Height="26"/>
+                                    </Grid.RowDefinitions>
+
+                                    <Border Grid.Row="0" BorderBrush="{StaticResource BorderDefault}" BorderThickness="0,0,0,1" Padding="10,0">
+                                        <Grid>
+                                            <TextBlock Text="KEY-VALUE PARAMETERS (--parameters in az vm run-command invoke)" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center"/>
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                <Button x:Name="btnAddParam" Style="{StaticResource SecondaryButton}" Content="+ Add Row" Height="26" Padding="8,2" FontSize="11.5" Margin="0,0,6,0"/>
+                                                <Button x:Name="btnRemoveParam" Style="{StaticResource SecondaryButton}" Content="Remove" Height="26" Padding="8,2" FontSize="11.5" Margin="0,0,6,0"/>
+                                                <Button x:Name="btnResetParams" Style="{StaticResource SecondaryButton}" Content="Defaults" Height="26" Padding="8,2" FontSize="11.5" Margin="0,0,6,0"/>
+                                                <Button x:Name="btnClearParams" Style="{StaticResource SecondaryButton}" Content="Clear" Height="26" Padding="8,2" FontSize="11.5"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+
+                                    <DataGrid x:Name="dgParameters" Grid.Row="1" Style="{StaticResource DarkDataGrid}" BorderThickness="0">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="Parameter Name" Binding="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="165"/>
+                                            <DataGridTextColumn Header="Value" Binding="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="210"/>
+                                            <DataGridTextColumn Header="Default" Binding="{Binding DefaultValue}" Width="110" IsReadOnly="True"/>
+                                            <DataGridCheckBoxColumn Header="Req" Binding="{Binding IsRequired}" Width="46" IsReadOnly="True"/>
+                                            <DataGridTextColumn Header="Source" Binding="{Binding Source}" Width="72" IsReadOnly="True"/>
+                                            <DataGridTextColumn Header="Description" Binding="{Binding Description}" Width="*" MinWidth="130" IsReadOnly="True"/>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+
+                                    <Border Grid.Row="2" Background="#121720" BorderBrush="{StaticResource BorderDefault}" BorderThickness="0,1,0,0" Padding="10,0">
+                                        <TextBlock x:Name="txtParamPreview" Text="--parameters (none)" FontSize="10.5" FontFamily="Cascadia Mono, Consolas, Courier New" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                    </Border>
+                                </Grid>
+                            </TabItem>
+                        </TabControl>
+
+                        <!-- Persistent Execution Control Rail -->
+                        <Border Grid.Column="2"
+                                Background="{StaticResource BgSurface}"
+                                BorderBrush="{StaticResource BorderDefault}"
+                                BorderThickness="1"
+                                CornerRadius="6"
+                                Padding="12">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <StackPanel Grid.Row="0" Margin="0,0,0,10">
+                                    <TextBlock Text="EXECUTION CONTROLS" FontSize="10" FontWeight="Bold" Foreground="{StaticResource TextMuted}" Margin="0,0,0,4"/>
+                                    <TextBlock x:Name="txtEditorTarget" Text="Target: 0 VM(s)" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource StatusCyan}"/>
+                                </StackPanel>
+
+                                <Grid Grid.Row="1" Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="8"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="CONCURRENCY" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource TextMuted}" Margin="0,0,0,4"/>
+                                        <ComboBox x:Name="cmbThrottle" Style="{StaticResource DarkComboBox}" Height="28" SelectedIndex="2" ToolTip="Max concurrent RunCommands (capped at 5 to avoid ARM HTTP 429 throttling)">
+                                            <ComboBoxItem Content="1"/>
+                                            <ComboBoxItem Content="2"/>
+                                            <ComboBoxItem Content="3"/>
+                                            <ComboBoxItem Content="4"/>
+                                            <ComboBoxItem Content="5"/>
+                                        </ComboBox>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="TIMEOUT (S)" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource TextMuted}" Margin="0,0,0,4"/>
+                                        <TextBox x:Name="txtTimeout" Style="{StaticResource DarkTextBox}" Height="28" Text="300"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <StackPanel Grid.Row="2">
+                                    <Button x:Name="btnExecuteRunCmd"
+                                            Style="{StaticResource PrimaryButton}"
+                                            Height="36"
+                                            Margin="0,0,0,6"
+                                            Content="&#x25B6; Execute RunCommand"/>
+                                    <Button x:Name="btnDryRun"
+                                            Style="{StaticResource SecondaryButton}"
+                                            Height="28"
+                                            Content="Preview az CLI Command"/>
+                                </StackPanel>
+
+                                <Separator Grid.Row="4" Background="{StaticResource BorderDefault}" Margin="0,10,0,10"/>
+
+                                <StackPanel Grid.Row="5">
+                                    <TextBlock Text="QUICK POWER ACTIONS" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource TextMuted}" Margin="0,0,0,6"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="5"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="5"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Button x:Name="btnPowerStart" Grid.Column="0" Style="{StaticResource SecondaryButton}" Height="27" Padding="3,2" FontSize="11" Content="Start"/>
+                                        <Button x:Name="btnPowerRestart" Grid.Column="2" Style="{StaticResource SecondaryButton}" Height="27" Padding="3,2" FontSize="11" Content="Restart"/>
+                                        <Button x:Name="btnPowerDeallocate" Grid.Column="4" Style="{StaticResource DangerButton}" Height="27" Padding="3,2" FontSize="11" Content="Stop"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Grid>
+
+                <!-- ========================================================
+                     VIEW 2: BULK ORCHESTRATION
+                     ======================================================== -->
+                <Grid x:Name="viewBulk" Visibility="Collapsed" Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="6"/>
+                        <RowDefinition Height="210" MinHeight="120"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0"
+                            Background="{StaticResource BgSurface}"
+                            BorderBrush="{StaticResource BorderDefault}"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="14,10"
+                            Margin="0,0,0,10">
+                        <Grid>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="BULK ORCHESTRATION QUEUE" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" Margin="0,0,22,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Queued: " Foreground="{StaticResource TextMuted}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="txtBulkQueued" Text="0" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" Margin="0,0,14,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Running: " Foreground="{StaticResource TextMuted}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="txtBulkRunning" Text="0" FontWeight="Bold" Foreground="{StaticResource StatusCyan}" Margin="0,0,14,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Succeeded: " Foreground="{StaticResource TextMuted}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="txtBulkSucceeded" Text="0" FontWeight="Bold" Foreground="{StaticResource StatusGreen}" Margin="0,0,14,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Failed: " Foreground="{StaticResource TextMuted}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="txtBulkFailed" Text="0" FontWeight="Bold" Foreground="{StaticResource StatusRed}" VerticalAlignment="Center"/>
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button x:Name="btnExportBulkCsv" Style="{StaticResource SecondaryButton}" Content="Export CSV..." Height="28" Padding="10,2" Margin="0,0,8,0"/>
+                                <Button x:Name="btnClearJobs" Style="{StaticResource SecondaryButton}" Content="Clear Completed" Height="28" Padding="10,2"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <DataGrid x:Name="dgJobs" Grid.Row="1" Style="{StaticResource DarkDataGrid}" IsReadOnly="True">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Job ID" Binding="{Binding JobId}" Width="90"/>
+                            <DataGridTextColumn Header="VM Name" Binding="{Binding VmName}" Width="170"/>
+                            <DataGridTextColumn Header="Resource Group" Binding="{Binding ResourceGroup}" Width="155"/>
+                            <DataGridTextColumn Header="OS" Binding="{Binding OsType}" Width="75"/>
+                            <DataGridTextColumn Header="Command" Binding="{Binding CommandName}" Width="155"/>
+                            <DataGridTemplateColumn Header="Status" Width="105" SortMemberPath="Status">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Status}" Style="{StaticResource JobStatusText}"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Exit" Binding="{Binding ExitCode}" Width="55"/>
+                            <DataGridTextColumn Header="Duration" Binding="{Binding DurationText}" Width="80"/>
+                            <DataGridTextColumn Header="Summary" Binding="{Binding Summary}" Width="*" MinWidth="180"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <GridSplitter Grid.Row="2" Style="{StaticResource DarkSplitter}" Margin="0,1"/>
+
+                    <Border Grid.Row="3" Background="{StaticResource BgSurface}" BorderBrush="{StaticResource BorderDefault}" BorderThickness="1" CornerRadius="6">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="34"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Border Grid.Row="0" BorderBrush="{StaticResource BorderDefault}" BorderThickness="0,0,0,1" Padding="10,0">
+                                <TextBlock Text="SELECTED JOB OUTPUT (value[0].message &amp; stderr)" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBox x:Name="txtBulkJobOutput"
+                                     Grid.Row="1"
+                                     IsReadOnly="True"
+                                     Background="{StaticResource BgInput}"
+                                     Foreground="#D0D7DE"
+                                     BorderThickness="0"
+                                     FontFamily="Cascadia Mono, Consolas, Courier New"
+                                     FontSize="12"
+                                     TextWrapping="Wrap"
+                                     VerticalScrollBarVisibility="Auto"
+                                     HorizontalScrollBarVisibility="Auto"
+                                     Padding="10,8"
+                                     Text="Select a job row above to inspect its parsed Azure Run Command output."/>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- ========================================================
+                     VIEW 3: 5-PILLAR SCRIPT LIBRARY & ONE-OFF IMPORTER
+                     ======================================================== -->
+                <Grid x:Name="viewLibrary" Visibility="Collapsed" Margin="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="320"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Background="{StaticResource BgSurface}" BorderBrush="{StaticResource BorderDefault}" BorderThickness="1" CornerRadius="6">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="44"/>
+                                <RowDefinition Height="38"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <Border Grid.Row="0" BorderBrush="{StaticResource BorderDefault}" BorderThickness="0,0,0,1" Padding="10,0">
+                                <Grid>
+                                    <TextBlock Text="5-PILLAR CATALOG" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center"/>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                        <Button x:Name="btnNewLibraryScript" Style="{StaticResource SecondaryButton}" Content="New" Height="26" Padding="8,2" Margin="0,0,5,0"/>
+                                        <Button x:Name="btnImportLibraryScript" Style="{StaticResource PrimaryButton}" Content="Import..." Height="26" Padding="8,2" Margin="0,0,5,0"/>
+                                        <Button x:Name="btnRefreshLibrary" Style="{StaticResource SecondaryButton}" Content="Reload" Height="26" Padding="8,2"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <Border Grid.Row="1" BorderBrush="{StaticResource BorderDefault}" BorderThickness="0,0,0,1" Padding="8,0">
+                                <ComboBox x:Name="cmbLibraryPillar" Style="{StaticResource DarkComboBox}" Height="26" SelectedIndex="0" VerticalAlignment="Center">
+                                    <ComboBoxItem Content="All 5 WAF Pillars"/>
+                                    <ComboBoxItem Content="Operational Excellence"/>
+                                    <ComboBoxItem Content="Reliability"/>
+                                    <ComboBoxItem Content="Security"/>
+                                    <ComboBoxItem Content="Cost Optimization"/>
+                                    <ComboBoxItem Content="Performance Efficiency"/>
+                                </ComboBox>
+                            </Border>
+
+                            <ListBox x:Name="lstScripts"
+                                     Grid.Row="2"
+                                     Background="Transparent"
+                                     Foreground="{StaticResource TextPrimary}"
+                                     BorderThickness="0"
+                                     DisplayMemberPath="DisplayName"
+                                     Padding="4">
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="{x:Type ListBoxItem}">
+                                        <Setter Property="Padding" Value="9,6"/>
+                                        <Setter Property="Cursor" Value="Hand"/>
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                                                    <Border x:Name="bd" Background="Transparent" CornerRadius="4" Padding="{TemplateBinding Padding}" Margin="2,1">
+                                                        <ContentPresenter/>
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="bd" Property="Background" Value="#1E2633"/>
+                                                        </Trigger>
+                                                        <Trigger Property="IsSelected" Value="True">
+                                                            <Setter TargetName="bd" Property="Background" Value="{StaticResource AccentBlueSubtle}"/>
+                                                            <Setter Property="Foreground" Value="#79C0FF"/>
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                            </ListBox>
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Column="2" Background="{StaticResource BgSurface}" BorderBrush="{StaticResource BorderDefault}" BorderThickness="1" CornerRadius="6">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="52"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Border Grid.Row="0" BorderBrush="{StaticResource BorderDefault}" BorderThickness="0,0,0,1" Padding="12,0">
+                                <Grid>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock x:Name="txtLibScriptTitle" Text="Select a script payload" FontWeight="SemiBold" FontSize="13"/>
+                                        <TextBlock x:Name="txtLibScriptMeta" Text="Registered in Scripts/catalog.json or auto-discovered in Scripts/" FontSize="11" Foreground="{StaticResource TextMuted}"/>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                        <Button x:Name="btnLibSave" Style="{StaticResource SecondaryButton}" Content="Save Changes" Height="28" Padding="10,2" Margin="0,0,8,0"/>
+                                        <Button x:Name="btnLibLoadEditor" Style="{StaticResource PrimaryButton}" Content="Load into Console" Height="28" Padding="12,2"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                            <TextBox x:Name="txtLibraryPreview"
+                                     Grid.Row="1"
+                                     Background="{StaticResource BgInput}"
+                                     Foreground="#7CE0FF"
+                                     CaretBrush="{StaticResource TextPrimary}"
+                                     BorderThickness="0"
+                                     FontFamily="Cascadia Mono, Consolas, Courier New"
+                                     FontSize="12.5"
+                                     AcceptsReturn="True"
+                                     AcceptsTab="True"
+                                     VerticalScrollBarVisibility="Auto"
+                                     HorizontalScrollBarVisibility="Auto"
+                                     Padding="12,10"/>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- ========================================================
+                     VIEW 4: LIVE EXECUTION LOGS
+                     ======================================================== -->
+                <Grid x:Name="viewLogs" Visibility="Collapsed" Margin="10">
+                    <Border Background="{StaticResource BgSurface}" BorderBrush="{StaticResource BorderDefault}" BorderThickness="1" CornerRadius="6">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="46"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Border Grid.Row="0" BorderBrush="{StaticResource BorderDefault}" BorderThickness="0,0,0,1" Padding="12,0">
+                                <Grid>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <CheckBox x:Name="chkLogInfo" Content="INFO" IsChecked="True" Margin="0,0,12,0"/>
+                                        <CheckBox x:Name="chkLogCmd" Content="CMD" IsChecked="True" Margin="0,0,12,0"/>
+                                        <CheckBox x:Name="chkLogSuccess" Content="SUCCESS" IsChecked="True" Margin="0,0,12,0"/>
+                                        <CheckBox x:Name="chkLogWarn" Content="WARN" IsChecked="True" Margin="0,0,12,0"/>
+                                        <CheckBox x:Name="chkLogError" Content="ERROR" IsChecked="True" Margin="0,0,12,0"/>
+                                        <CheckBox x:Name="chkLogOutput" Content="OUTPUT" IsChecked="True" Margin="0,0,14,0"/>
+                                        <TextBox x:Name="txtLogSearch" Style="{StaticResource DarkTextBox}" Width="190" Height="26" ToolTip="Filter log entries"/>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                        <Button x:Name="btnCopyFullLogs" Style="{StaticResource SecondaryButton}" Content="Copy All" Height="26" Padding="8,2" Margin="0,0,6,0"/>
+                                        <Button x:Name="btnExportLogs" Style="{StaticResource SecondaryButton}" Content="Export..." Height="26" Padding="8,2" Margin="0,0,6,0"/>
+                                        <Button x:Name="btnClearFullLogs" Style="{StaticResource SecondaryButton}" Content="Clear" Height="26" Padding="8,2"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                            <TextBox x:Name="txtFullLogs"
+                                     Grid.Row="1"
+                                     IsReadOnly="True"
+                                     Background="{StaticResource BgInput}"
+                                     Foreground="#D0D7DE"
+                                     BorderThickness="0"
+                                     FontFamily="Cascadia Mono, Consolas, Courier New"
+                                     FontSize="12"
+                                     TextWrapping="NoWrap"
+                                     VerticalScrollBarVisibility="Auto"
+                                     HorizontalScrollBarVisibility="Auto"
+                                     Padding="12,10"/>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Grid>
+
+        <!-- ================================================================
+             ZONE 3: BOTTOM DRAWER (Streaming Console Output)
+             ================================================================ -->
+        <GridSplitter x:Name="drawerSplitter" Grid.Row="2" Style="{StaticResource DarkSplitter}"/>
+
+        <Border Grid.Row="3" Background="#0C1016">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="32"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0"
+                        Background="{StaticResource BgSidebar}"
+                        BorderBrush="{StaticResource BorderDefault}"
+                        BorderThickness="0,0,0,1"
+                        Padding="12,0">
+                    <Grid>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="CONSOLE OUTPUT" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource TextSecondary}" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="txtConsoleMeta" Text="Ready" FontSize="11" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <CheckBox x:Name="chkAutoScroll" Content="Auto-scroll" IsChecked="True" FontSize="11.5" Margin="0,0,14,0"/>
+                            <Button x:Name="btnClearConsole" Style="{StaticResource SecondaryButton}" Content="Clear" Height="22" Padding="8,0" FontSize="11" Margin="0,0,6,0"/>
+                            <Button x:Name="btnToggleDrawer" Style="{StaticResource SecondaryButton}" Content="Hide" Height="22" Padding="8,0" FontSize="11"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <RichTextBox x:Name="rtbConsole"
+                             Grid.Row="1"
+                             IsReadOnly="True"
+                             Background="#0C1016"
+                             Foreground="#D0D7DE"
+                             BorderThickness="0"
+                             FontFamily="Cascadia Mono, Consolas, Courier New"
+                             FontSize="12"
+                             VerticalScrollBarVisibility="Auto"
+                             HorizontalScrollBarVisibility="Auto"
+                             Padding="10,6">
+                    <FlowDocument x:Name="consoleDoc" PageWidth="2400" LineHeight="16"/>
+                </RichTextBox>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
